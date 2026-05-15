@@ -1,0 +1,62 @@
+# name of your application. used to uniquely configure containers.
+service: minha_biblioteca
+
+# registry - dockerhub.
+image: guinoyo/minha_biblioteca
+
+# deploy to these servers.
+servers:
+  web:
+    - 5.78.209.85
+
+proxy:
+  ssl: false 
+  host: 5.78.209.85
+
+# Where you keep your container images.
+registry:
+  username: guinoyo
+
+  # Always use an access token rather than real password when possible.
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  secret:
+    - RAILS_MASTER_KEY
+  clear:
+    # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
+    # When you start using multiple servers, you should split out job processing to a dedicated machine.
+    SOLID_QUEUE_IN_PUMA: true
+
+# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
+# "bin/kamal logs -r job" will tail logs from the first server in the job section.
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+
+# Use a persistent storage volume for sqlite database files and local Active Storage files.
+# Recommended to change this to a mounted volume path that is backed up off server.
+volumes:
+  - "minha_biblioteca_storage:/rails/storage"
+
+# Configure the image builder.
+builder:
+  arch: amd64
+
+accessories:
+  db:
+    image: postgres:16
+    host: 5.78.209.85
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: biblioteca
+        POSTGRES_DB: biblioteca_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
