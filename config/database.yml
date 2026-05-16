@@ -87,18 +87,19 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: minha_biblioteca_production
-    username: minha_biblioteca
-    password: <%= ENV["MINHA_BIBLIOTECA_DATABASE_PASSWORD"] %>
+    host: minha_biblioteca-db 
+    database: biblioteca_production
+    username: biblioteca
+    password: <%= ENV["POSTGRES_PASSWORD"] %>
   cache:
     <<: *primary_production
-    database: minha_biblioteca_production_cache
+    database: biblioteca_production_cache
     migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
-    database: minha_biblioteca_production_queue
+    database: biblioteca_production_queue
     migrations_paths: db/queue_migrate
   cable:
     <<: *primary_production
-    database: minha_biblioteca_production_cable
+    database: biblioteca_production_cable
     migrations_paths: db/cable_migrate
